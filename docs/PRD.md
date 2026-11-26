@@ -1,5 +1,7 @@
 # Product requirements — AI Code Review Action
 
+> 26 November 2026 update: OpenRouter, experimental Claude Code CLI, an [AI installation guide](AI_INSTALL.md), and disabled-by-default [usage counting](USAGE_TRACKING.md) are included in the working implementation. Provider live smoke tests and collector deployment remain outstanding.
+
 > Implementation update — 24 October 2026: source and local tests now exist, including Gemini, OpenAI, Anthropic Claude and Ollama adapters. The design below remains the target contract; it does not imply every requirement is met. See [implementation review](IMPLEMENTATION_REVIEW.md) for verified fixes and open gaps, and [provider setup](PROVIDERS.md).
 
 **Version:** 0.2 · **Date:** 24 October 2026 · **Status:** Requirements baseline; implementation under validation

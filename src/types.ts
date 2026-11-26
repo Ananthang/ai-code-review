@@ -77,6 +77,7 @@ export interface Config {
   model: string;
   providerApiKey: string;
   providerBaseUrl: string;
+  claudeCliPath?: string;
   allowExternalProvider: boolean;
   maxFiles: number;
   maxFileBytes: number;

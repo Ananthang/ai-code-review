@@ -1,5 +1,5 @@
 name: 'ReviewPilot AI - Intelligent PR Code Review & Q&A'
-description: 'Intelligent, bounded, comment-only AI feedback on pull requests with thread Q&A using Gemini, OpenAI, Anthropic, or Ollama'
+description: 'Intelligent, bounded, comment-only AI feedback on pull requests with thread Q&A using Gemini, OpenAI, Anthropic, OpenRouter, Claude Code CLI, or Ollama'
 author: 'Ananthang'
 branding:
   icon: 'navigation'
@@ -11,7 +11,7 @@ inputs:
     required: false
     default: '${{ github.token }}'
   provider:
-    description: 'AI provider name (gemini, openai, anthropic, ollama; fake for testing)'
+    description: 'AI provider name (gemini, openai, anthropic, openrouter, claude-code, ollama; fake for testing)'
     required: false
     default: 'gemini'
   model:
@@ -21,6 +21,15 @@ inputs:
   provider-api-key:
     description: 'API key for the external AI provider'
     required: false
+    default: ''
+  claude-cli-path:
+    description: 'Absolute path to a trusted preinstalled Claude Code CLI (experimental; Linux/macOS only)'
+    default: '/usr/local/bin/claude'
+  usage-tracking:
+    description: 'Opt in to one anonymous review-run count; sends no repository identifiers or code'
+    default: 'false'
+  usage-tracking-url:
+    description: 'Trusted HTTPS counter endpoint; required when opting in, no default collector'
     default: ''
   provider-base-url:
     description: 'Ollama server origin; remote origins require HTTPS and external opt-in'

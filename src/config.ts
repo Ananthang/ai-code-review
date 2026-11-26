@@ -23,6 +23,7 @@ export const ConfigSchema = z.object({
     'model must be explicitly specified (no silent substitution). Configure via "model" input or GitHub variable / env var (e.g. AI_MODEL, MODEL, GEMINI_MODEL)'
   ),
   providerApiKey: z.string().default(''),
+  claudeCliPath: z.string().optional(),
   providerBaseUrl: z.string().default('http://127.0.0.1:11434'),
   allowExternalProvider: z.boolean().default(false),
   maxFiles: z.number().int().positive().max(LIMIT_CEILINGS.MAX_FILES),
@@ -219,7 +220,7 @@ export function parseConfig(overrides?: Partial<Config>, workspaceRoot?: string)
       process.env.VARS_MODEL ||
       '')
   ).trim();
-  const keyEnv: Record<string, string> = { gemini: 'GEMINI_API_KEY', openai: 'OPENAI_API_KEY', anthropic: 'ANTHROPIC_API_KEY', ollama: 'OLLAMA_API_KEY' };
+  const keyEnv: Record<string, string> = { gemini: 'GEMINI_API_KEY', openai: 'OPENAI_API_KEY', anthropic: 'ANTHROPIC_API_KEY', 'claude-code': 'ANTHROPIC_API_KEY', openrouter: 'OPENROUTER_API_KEY', ollama: 'OLLAMA_API_KEY' };
   const providerApiKey = overrides?.providerApiKey ?? (core.getInput('provider-api-key') || process.env[keyEnv[provider] ?? 'AI_PROVIDER_API_KEY'] || '');
   const providerBaseUrl = overrides?.providerBaseUrl ?? (core.getInput('provider-base-url') || 'http://127.0.0.1:11434');
 
@@ -284,6 +285,7 @@ export function parseConfig(overrides?: Partial<Config>, workspaceRoot?: string)
     model,
     providerApiKey,
     providerBaseUrl,
+    claudeCliPath: overrides?.claudeCliPath ?? (core.getInput('claude-cli-path') || '/usr/local/bin/claude'),
     allowExternalProvider: allowExternal,
     maxFiles,
     maxFileBytes,

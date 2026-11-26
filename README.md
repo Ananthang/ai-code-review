@@ -2,19 +2,19 @@
 
 [![GitHub Marketplace](https://img.shields.io/badge/Marketplace-ReviewPilot%20AI-blueviolet?logo=github-actions&logoColor=white)](https://github.com/marketplace/actions/reviewpilot-ai-intelligent-pr-code-review-q-a)
 [![Version](https://img.shields.io/github/v/release/Ananthang/ai-code-review?label=release&color=2ea44f)](https://github.com/marketplace/actions/reviewpilot-ai-intelligent-pr-code-review-q-a)
-[![Tests](https://img.shields.io/badge/tests-225%20passed-brightgreen)](https://github.com/Ananthang/ai-code-review/actions)
+[![Tests](https://img.shields.io/badge/tests-248%20passed-brightgreen)](https://github.com/Ananthang/ai-code-review/actions)
 [![Runtime](https://img.shields.io/badge/node-24-blue)](https://nodejs.org)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 
 **ReviewPilot AI** is an intelligent, bounded, comment-only GitHub Action that performs automated code reviews on pull requests and engages in interactive thread discussions.
 
-Supports **Google Gemini**, **OpenAI**, **Anthropic Claude**, and **Ollama** via a unified, provider-neutral architecture.
+Supports **Google Gemini**, **OpenAI**, **Anthropic Claude**, **OpenRouter**, **Ollama**, and experimental **Claude Code CLI** via a unified, provider-neutral architecture.
 
 ---
 
 ## ✨ Key Features
 
-- 🤖 **Multi-Provider AI**: Native support for Google Gemini (`gemini-2.0-flash`, `models/gemini-3.6-flash`), OpenAI (`gpt-4o-mini`, `gpt-4o`), Anthropic Claude (`claude-3-5-haiku`, `claude-3-5-sonnet`), and Ollama.
+- 🤖 **Multi-Provider AI**: Google Gemini, OpenAI, Anthropic Claude, OpenRouter, Ollama, and experimental Claude Code CLI. Select an explicit model available in your provider account.
 - 💬 **Conversational PR Q&A**: Reply directly to any review finding with `/ask <question>` or `/explain` to get instant clarification and code examples from the AI.
 - 🔄 **On-Demand & Targeted Reviews**: Comment `/review` to re-trigger an analysis on the latest changes, or `/review <path>` to target a single critical file.
 - 🎯 **Custom Guidelines & Rules**: Steer reviews using your team's coding standards by adding a simple `.github/ai-review.md` file or inline instructions.
@@ -23,6 +23,24 @@ Supports **Google Gemini**, **OpenAI**, **Anthropic Claude**, and **Ollama** via
 - 🔒 **Security-First Boundary**: Never executes untrusted PR code, restricts command triggers to authorized maintainers, and automatically masks all API keys and secrets in workflow logs.
 
 ---
+
+## Install with your AI assistant
+
+Copy the [installation prompt](docs/AI_INSTALL.md) into Claude Code, Codex, Gemini CLI, Cursor,
+or GitHub Copilot. It guides your assistant through creating the workflow, choosing a provider,
+setting up secrets safely and validating installation. Gemini remains the default; select a provider
+with `vars.AI_PROVIDER` and an explicit model with `vars.AI_MODEL`.
+
+**New provider and tracking inputs require a release containing these changes.** They are not
+available on older tags until published. Marketplace users can use the same installation guide.
+
+## Optional usage counts and privacy
+
+Tracking is **off by default**. With `usage-tracking: 'true'` and a trusted `usage-tracking-url`,
+we send only a fixed review-run count event—no code, repository names, user IDs, prompts or secrets.
+The receiving host sees network metadata such as the runner IP. This counts opted-in review attempts,
+not unique users or installations. No collector is configured by default and no visitor pixel is used.
+See [the exact payload, opt-out instructions and collector setup](docs/USAGE_TRACKING.md).
 
 ## 🚀 Quick Start (1 Minute)
 
@@ -95,6 +113,27 @@ ReviewPilot AI uses a unified transport layer. Switch providers simply by changi
     provider-api-key: ${{ secrets.OPENAI_API_KEY }}
     allow-external-provider: 'true'
 ```
+
+### OpenRouter
+
+```yaml
+- uses: Ananthang/ai-code-review@v1 # Pin a release containing OpenRouter support
+  with:
+    provider: openrouter
+    model: ${{ vars.AI_MODEL }} # Explicit vendor/model with JSON output support
+    provider-api-key: ${{ secrets.OPENROUTER_API_KEY }}
+    allow-external-provider: 'true'
+```
+
+Supports models available through OpenRouter using the existing review guards. The request disables
+upstream fallback and requires parameter support. See [provider details and CLI setup](docs/AI_INSTALL.md).
+
+### Claude Code CLI (experimental)
+
+Use `provider: claude-code`, an Anthropic API key and `claude-cli-path` pointing to a trusted,
+preinstalled executable. Tools are disabled and only the selected review input is supplied.
+CLI internal requests/token overhead are outside the Action's exact HTTP budget. Prefer `anthropic`
+for tightly bounded costs. [Read the setup and limitations](docs/AI_INSTALL.md#claude-code-runtime-experimental).
 
 ### 3. Anthropic Claude
 ```yaml
@@ -197,7 +236,10 @@ For safety and token efficiency, the following files are **always automatically 
 
 | Input | Type | Default | Description |
 | :--- | :--- | :--- | :--- |
-| `provider` | string | `gemini` | AI provider (`gemini`, `openai`, `anthropic`, `ollama`) |
+| `usage-tracking` | boolean | `false` | Opt-in anonymous review-run count |
+| `usage-tracking-url` | string | empty | Trusted HTTPS collector endpoint; no default |
+| `claude-cli-path` | string | `/usr/local/bin/claude` | Trusted preinstalled CLI; experimental |
+| `provider` | string | `gemini` | AI provider (`gemini`, `openai`, `anthropic`, `openrouter`, `claude-code`, `ollama`) |
 | `model` | string | required | Primary AI model identifier |
 | `fallback-model` | string | `''` | Optional fallback model if primary hits HTTP 429 |
 | `provider-api-key` | string | `''` | API key for cloud AI providers (automatically masked in logs) |

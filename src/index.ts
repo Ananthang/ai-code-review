@@ -1,3 +1,4 @@
+import { reportUsage } from './usage.js';
 import { collectContext } from './review/context.js';
 import { reviewPolicyKey, fileKey, readCheckpoint, checkpointMarker } from './review/incremental.js';
 import * as core from '@actions/core';
@@ -284,7 +285,7 @@ export async function runReview(customClient?: GitHubClient, customProvider?: AI
 
     const effectiveProvider = customProvider ? customProvider.name : config.provider;
 
-    if (['gemini', 'openai', 'anthropic'].includes(effectiveProvider)) {
+    if (['gemini', 'openai', 'anthropic', 'openrouter', 'claude-code'].includes(effectiveProvider)) {
       if (!config.allowExternalProvider) {
         status = 'skipped';
         reasonCode = 'external_provider_opt_in_required';
@@ -394,6 +395,7 @@ export async function runReview(customClient?: GitHubClient, customProvider?: AI
 
       let threadReviewSucceeded = false;
       try {
+        await reportUsage(core.getInput('usage-tracking'), core.getInput('usage-tracking-url'));
         const result = await provider.review(threadInput, abortController.signal);
         replyExplanation = result.summary;
         if (result.usage?.inputTokens) inputTokens = result.usage.inputTokens;
@@ -689,6 +691,7 @@ export async function runReview(customClient?: GitHubClient, customProvider?: AI
         relatedContext, minSeverity: config.minSeverity, requireEvidence: config.requireEvidence,
       };
 
+      await reportUsage(core.getInput('usage-tracking'), core.getInput('usage-tracking-url'));
       const result = await provider.review(reviewInput, abortController.signal);
       const providerDuration = Date.now() - providerStartTime;
       SafeLogger.info(`AI review response received from provider (${providerDuration}ms).`);

@@ -2,7 +2,7 @@ import { AIProvider, ReviewInput, ProviderResult } from '../types.js';
 import { buildReviewPrompt, SYSTEM_INSTRUCTION } from '../review/prompt.js';
 import { ProviderResponseSchema } from '../review/validate.js';
 
-export type ProviderName = 'gemini' | 'openai' | 'anthropic' | 'ollama';
+export type ProviderName = 'gemini' | 'openai' | 'anthropic' | 'openrouter' | 'ollama';
 export type ThinkingLevel = 'minimal' | 'low' | 'medium' | 'high';
 export interface HttpProviderOptions {
   apiKey: string;
@@ -78,6 +78,12 @@ export class HttpProvider implements AIProvider {
         model, instructions: SYSTEM_INSTRUCTION, input: prompt, store: false,
         max_output_tokens: limit, text: { format: { type: 'json_object' } },
       };
+      case 'openrouter': return {
+        model, stream: false, max_tokens: limit,
+        response_format: { type: 'json_object' },
+        provider: { require_parameters: true, allow_fallbacks: false, data_collection: 'deny' },
+        messages: [{ role: 'system', content: SYSTEM_INSTRUCTION }, { role: 'user', content: prompt }],
+      };
       case 'anthropic': return {
         model, system: SYSTEM_INSTRUCTION, max_tokens: limit,
         messages: [{ role: 'user', content: prompt }],
@@ -107,6 +113,10 @@ export class HttpProvider implements AIProvider {
           break;
         case 'openai':
           url = 'https://api.openai.com/v1/responses';
+          headers.Authorization = `Bearer ${this.options.apiKey}`;
+          break;
+        case 'openrouter':
+          url = 'https://openrouter.ai/api/v1/chat/completions';
           headers.Authorization = `Bearer ${this.options.apiKey}`;
           break;
         case 'anthropic':
@@ -152,6 +162,14 @@ export class HttpProvider implements AIProvider {
       let inputTokens: unknown;
       let outputTokens: unknown;
       switch (this.name) {
+        case 'openrouter': {
+          const choice = data.choices?.[0];
+          if (choice?.message?.tool_calls?.length || choice?.message?.function_call) throw new Error('invalid_response');
+          if (choice?.finish_reason !== 'stop') throw new Error('incomplete_response');
+          text = choice.message.content;
+          inputTokens = data.usage?.prompt_tokens; outputTokens = data.usage?.completion_tokens;
+          break;
+        }
         case 'gemini':
           const finishReason = data.candidates?.[0]?.finishReason;
           if (finishReason !== 'STOP' && (!input.threadContext || finishReason !== 'MAX_TOKENS')) {

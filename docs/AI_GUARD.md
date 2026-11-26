@@ -1,6 +1,6 @@
 # AI guard: code review only
 
-Updated 24 October 2026. Mandatory for all built-in network providers: Gemini, OpenAI, Anthropic Claude and Ollama. There is no workflow input that disables this guard.
+Updated 26 November 2026. Mandatory for Gemini, OpenAI, Anthropic Claude, OpenRouter, Ollama and the experimental Claude Code CLI adapter. There is no workflow input that disables this guard.
 
 ## Purpose
 
@@ -38,6 +38,8 @@ The model can still produce bad advice; maintainers must not automatically execu
 
 ## Validation
 
-Tests cover instruction overrides, Unicode normalization, role delimiters, normal-code acceptance, JSON data escaping, language-setting injection, pre-request screening for all four providers, strict response fields, recognized secret output, inert comment rendering, tool-call rejection and a fully skipped orchestration run. These are deterministic local tests using mocked provider responses; they do not measure a live model's resistance to unseen attacks.
+Tests cover instruction overrides, Unicode normalization, role delimiters, normal-code acceptance, JSON data escaping, language-setting injection, pre-request screening for HTTP and CLI providers, strict response fields, recognized secret output, inert comment rendering, tool-call rejection and a fully skipped orchestration run. These are deterministic local tests using mocked provider responses; they do not measure a live model's resistance to unseen attacks.
 
 Relevant implementation: `src/security/ai-guard.ts`, `src/review/prompt.ts`, `src/review/validate.ts`, `src/providers/http.ts`, and the diff-selection step in `src/index.ts`.
+
+The Claude Code adapter disables tools, MCP and hooks and uses a temporary directory with a restricted environment. It requires a trusted runner and binary; these controls are not an OS sandbox. See [CLI limitations](AI_INSTALL.md#claude-code-runtime-experimental).

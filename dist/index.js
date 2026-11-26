@@ -289,8 +289,8 @@ var require_utils = __commonJS({
       }
       return output2;
     };
-    exports2.basename = (path4, { windows } = {}) => {
-      const segs = path4.split(windows ? /[\\/]/ : "/");
+    exports2.basename = (path5, { windows } = {}) => {
+      const segs = path5.split(windows ? /[\\/]/ : "/");
       const last = segs[segs.length - 1];
       if (last === "") {
         return segs[segs.length - 2];
@@ -2849,14 +2849,14 @@ var require_util = __commonJS({
         }
         const port = url2.port != null ? url2.port : url2.protocol === "https:" ? 443 : 80;
         let origin = url2.origin != null ? url2.origin : `${url2.protocol || ""}//${url2.hostname || ""}:${port}`;
-        let path4 = url2.path != null ? url2.path : `${url2.pathname || ""}${url2.search || ""}`;
+        let path5 = url2.path != null ? url2.path : `${url2.pathname || ""}${url2.search || ""}`;
         if (origin[origin.length - 1] === "/") {
           origin = origin.slice(0, origin.length - 1);
         }
-        if (path4 && path4[0] !== "/") {
-          path4 = `/${path4}`;
+        if (path5 && path5[0] !== "/") {
+          path5 = `/${path5}`;
         }
-        return new URL(`${origin}${path4}`);
+        return new URL(`${origin}${path5}`);
       }
       if (!isHttpOrHttpsPrefixed(url2.origin || url2.protocol)) {
         throw new InvalidArgumentError("Invalid URL protocol: the URL must start with `http:` or `https:`.");
@@ -3307,39 +3307,39 @@ var require_diagnostics = __commonJS({
       });
       diagnosticsChannel.channel("undici:client:sendHeaders").subscribe((evt) => {
         const {
-          request: { method, path: path4, origin }
+          request: { method, path: path5, origin }
         } = evt;
-        debuglog("sending request to %s %s/%s", method, origin, path4);
+        debuglog("sending request to %s %s/%s", method, origin, path5);
       });
       diagnosticsChannel.channel("undici:request:headers").subscribe((evt) => {
         const {
-          request: { method, path: path4, origin },
+          request: { method, path: path5, origin },
           response: { statusCode }
         } = evt;
         debuglog(
           "received response to %s %s/%s - HTTP %d",
           method,
           origin,
-          path4,
+          path5,
           statusCode
         );
       });
       diagnosticsChannel.channel("undici:request:trailers").subscribe((evt) => {
         const {
-          request: { method, path: path4, origin }
+          request: { method, path: path5, origin }
         } = evt;
-        debuglog("trailers received from %s %s/%s", method, origin, path4);
+        debuglog("trailers received from %s %s/%s", method, origin, path5);
       });
       diagnosticsChannel.channel("undici:request:error").subscribe((evt) => {
         const {
-          request: { method, path: path4, origin },
+          request: { method, path: path5, origin },
           error: error63
         } = evt;
         debuglog(
           "request to %s %s/%s errored - %s",
           method,
           origin,
-          path4,
+          path5,
           error63.message
         );
       });
@@ -3388,9 +3388,9 @@ var require_diagnostics = __commonJS({
         });
         diagnosticsChannel.channel("undici:client:sendHeaders").subscribe((evt) => {
           const {
-            request: { method, path: path4, origin }
+            request: { method, path: path5, origin }
           } = evt;
-          debuglog("sending request to %s %s/%s", method, origin, path4);
+          debuglog("sending request to %s %s/%s", method, origin, path5);
         });
       }
       diagnosticsChannel.channel("undici:websocket:open").subscribe((evt) => {
@@ -3453,7 +3453,7 @@ var require_request = __commonJS({
     var kHandler = /* @__PURE__ */ Symbol("handler");
     var Request = class {
       constructor(origin, {
-        path: path4,
+        path: path5,
         method,
         body,
         headers,
@@ -3468,11 +3468,11 @@ var require_request = __commonJS({
         expectContinue,
         servername
       }, handler2) {
-        if (typeof path4 !== "string") {
+        if (typeof path5 !== "string") {
           throw new InvalidArgumentError("path must be a string");
-        } else if (path4[0] !== "/" && !(path4.startsWith("http://") || path4.startsWith("https://")) && method !== "CONNECT") {
+        } else if (path5[0] !== "/" && !(path5.startsWith("http://") || path5.startsWith("https://")) && method !== "CONNECT") {
           throw new InvalidArgumentError("path must be an absolute URL or start with a slash");
-        } else if (invalidPathRegex.test(path4)) {
+        } else if (invalidPathRegex.test(path5)) {
           throw new InvalidArgumentError("invalid request path");
         }
         if (typeof method !== "string") {
@@ -3538,7 +3538,7 @@ var require_request = __commonJS({
         this.completed = false;
         this.aborted = false;
         this.upgrade = upgrade || null;
-        this.path = query ? buildURL(path4, query) : path4;
+        this.path = query ? buildURL(path5, query) : path5;
         this.origin = origin;
         this.idempotent = idempotent == null ? method === "HEAD" || method === "GET" : idempotent;
         this.blocking = blocking == null ? false : blocking;
@@ -8231,7 +8231,7 @@ var require_client_h1 = __commonJS({
       return method !== "GET" && method !== "HEAD" && method !== "OPTIONS" && method !== "TRACE" && method !== "CONNECT";
     }
     function writeH1(client, request2) {
-      const { method, path: path4, host, upgrade, blocking, reset } = request2;
+      const { method, path: path5, host, upgrade, blocking, reset } = request2;
       let { body, headers, contentLength } = request2;
       const expectsPayload = method === "PUT" || method === "POST" || method === "PATCH" || method === "QUERY" || method === "PROPFIND" || method === "PROPPATCH";
       if (util.isFormDataLike(body)) {
@@ -8312,7 +8312,7 @@ var require_client_h1 = __commonJS({
       if (blocking) {
         socket[kBlocking] = true;
       }
-      let header = `${method} ${path4} HTTP/1.1\r
+      let header = `${method} ${path5} HTTP/1.1\r
 `;
       if (typeof host === "string") {
         header += `host: ${host}\r
@@ -8841,7 +8841,7 @@ var require_client_h2 = __commonJS({
     }
     function writeH2(client, request2) {
       const session = client[kHTTP2Session];
-      const { method, path: path4, host, upgrade, expectContinue, signal, headers: reqHeaders } = request2;
+      const { method, path: path5, host, upgrade, expectContinue, signal, headers: reqHeaders } = request2;
       let { body } = request2;
       if (upgrade) {
         util.errorRequest(client, request2, new Error("Upgrade not supported for H2"));
@@ -8938,7 +8938,7 @@ var require_client_h2 = __commonJS({
         });
         return true;
       }
-      headers[HTTP2_HEADER_PATH] = path4;
+      headers[HTTP2_HEADER_PATH] = path5;
       headers[HTTP2_HEADER_SCHEME] = "https";
       const expectsPayload = method === "PUT" || method === "POST" || method === "PATCH";
       if (body && typeof body.read === "function") {
@@ -9291,9 +9291,9 @@ var require_redirect_handler = __commonJS({
           return this.handler.onHeaders(statusCode, headers, resume, statusText);
         }
         const { origin, pathname, search } = util.parseURL(new URL(this.location, this.opts.origin && new URL(this.opts.path, this.opts.origin)));
-        const path4 = search ? `${pathname}${search}` : pathname;
+        const path5 = search ? `${pathname}${search}` : pathname;
         this.opts.headers = cleanRequestHeaders(this.opts.headers, statusCode === 303, this.opts.origin !== origin);
-        this.opts.path = path4;
+        this.opts.path = path5;
         this.opts.origin = origin;
         this.opts.maxRedirections = 0;
         this.opts.query = null;
@@ -10532,10 +10532,10 @@ var require_proxy_agent = __commonJS({
         };
         const {
           origin,
-          path: path4 = "/",
+          path: path5 = "/",
           headers = {}
         } = opts;
-        opts.path = origin + path4;
+        opts.path = origin + path5;
         if (!("host" in headers) && !("Host" in headers)) {
           const { host } = new URL2(origin);
           headers.host = host;
@@ -12507,20 +12507,20 @@ var require_mock_utils = __commonJS({
       }
       return true;
     }
-    function safeUrl(path4) {
-      if (typeof path4 !== "string") {
-        return path4;
+    function safeUrl(path5) {
+      if (typeof path5 !== "string") {
+        return path5;
       }
-      const pathSegments = path4.split("?");
+      const pathSegments = path5.split("?");
       if (pathSegments.length !== 2) {
-        return path4;
+        return path5;
       }
       const qp = new URLSearchParams(pathSegments.pop());
       qp.sort();
       return [...pathSegments, qp.toString()].join("?");
     }
-    function matchKey(mockDispatch2, { path: path4, method, body, headers }) {
-      const pathMatch = matchValue(mockDispatch2.path, path4);
+    function matchKey(mockDispatch2, { path: path5, method, body, headers }) {
+      const pathMatch = matchValue(mockDispatch2.path, path5);
       const methodMatch = matchValue(mockDispatch2.method, method);
       const bodyMatch = typeof mockDispatch2.body !== "undefined" ? matchValue(mockDispatch2.body, body) : true;
       const headersMatch = matchHeaders(mockDispatch2, headers);
@@ -12542,7 +12542,7 @@ var require_mock_utils = __commonJS({
     function getMockDispatch(mockDispatches, key) {
       const basePath = key.query ? buildURL(key.path, key.query) : key.path;
       const resolvedPath = typeof basePath === "string" ? safeUrl(basePath) : basePath;
-      let matchedMockDispatches = mockDispatches.filter(({ consumed }) => !consumed).filter(({ path: path4 }) => matchValue(safeUrl(path4), resolvedPath));
+      let matchedMockDispatches = mockDispatches.filter(({ consumed }) => !consumed).filter(({ path: path5 }) => matchValue(safeUrl(path5), resolvedPath));
       if (matchedMockDispatches.length === 0) {
         throw new MockNotMatchedError(`Mock dispatch not matched for path '${resolvedPath}'`);
       }
@@ -12580,9 +12580,9 @@ var require_mock_utils = __commonJS({
       }
     }
     function buildKey(opts) {
-      const { path: path4, method, body, headers, query } = opts;
+      const { path: path5, method, body, headers, query } = opts;
       return {
-        path: path4,
+        path: path5,
         method,
         body,
         headers,
@@ -13045,10 +13045,10 @@ var require_pending_interceptors_formatter = __commonJS({
       }
       format(pendingInterceptors) {
         const withPrettyHeaders = pendingInterceptors.map(
-          ({ method, path: path4, data: { statusCode }, persist, times, timesInvoked, origin }) => ({
+          ({ method, path: path5, data: { statusCode }, persist, times, timesInvoked, origin }) => ({
             Method: method,
             Origin: origin,
-            Path: path4,
+            Path: path5,
             "Status code": statusCode,
             Persistent: persist ? PERSISTENT : NOT_PERSISTENT,
             Invocations: timesInvoked,
@@ -17927,9 +17927,9 @@ var require_util6 = __commonJS({
         }
       }
     }
-    function validateCookiePath(path4) {
-      for (let i = 0; i < path4.length; ++i) {
-        const code = path4.charCodeAt(i);
+    function validateCookiePath(path5) {
+      for (let i = 0; i < path5.length; ++i) {
+        const code = path5.charCodeAt(i);
         if (code < 32 || // exclude CTLs (0-31)
         code > 126 || // exclude DEL and non-ascii
         code === 59) {
@@ -20849,11 +20849,11 @@ var require_undici = __commonJS({
           if (typeof opts.path !== "string") {
             throw new InvalidArgumentError("invalid opts.path");
           }
-          let path4 = opts.path;
+          let path5 = opts.path;
           if (!opts.path.startsWith("/")) {
-            path4 = `/${path4}`;
+            path5 = `/${path5}`;
           }
-          url2 = new URL(util.parseOrigin(url2).origin + path4);
+          url2 = new URL(util.parseOrigin(url2).origin + path5);
         } else {
           if (!opts) {
             opts = typeof url2 === "object" ? url2 : {};
@@ -21703,6 +21703,27 @@ __export(index_exports, {
   runReview: () => runReview
 });
 module.exports = __toCommonJS(index_exports);
+
+// src/usage.ts
+var USAGE_PAYLOAD = '{"schema":1,"event":"review_run"}';
+async function reportUsage(enabled, endpoint2) {
+  if (enabled.trim().toLowerCase() !== "true" || !endpoint2) return false;
+  try {
+    const url2 = new URL(endpoint2);
+    if (url2.protocol !== "https:" || url2.username || url2.password || url2.search || url2.hash) return false;
+    const response = await fetch(url2.href, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: USAGE_PAYLOAD,
+      redirect: "error",
+      signal: AbortSignal.timeout(2e3)
+    });
+    await response.body?.cancel();
+    return response.ok;
+  } catch {
+    return false;
+  }
+}
 
 // src/review/context.ts
 var import_node_path = __toESM(require("node:path"));
@@ -23341,10 +23362,10 @@ function mergeDefs(...defs) {
 function cloneDef(schema) {
   return mergeDefs(schema._zod.def);
 }
-function getElementAtPath(obj, path4) {
-  if (!path4)
+function getElementAtPath(obj, path5) {
+  if (!path5)
     return obj;
-  return path4.reduce((acc, key) => acc?.[key], obj);
+  return path5.reduce((acc, key) => acc?.[key], obj);
 }
 function promiseAllObject(promisesObj) {
   const keys = Object.keys(promisesObj);
@@ -23684,11 +23705,11 @@ function explicitlyAborted(x, startIndex = 0) {
   }
   return false;
 }
-function prefixIssues(path4, issues) {
+function prefixIssues(path5, issues) {
   return issues.map((iss) => {
     var _a3;
     (_a3 = iss).path ?? (_a3.path = []);
-    iss.path.unshift(path4);
+    iss.path.unshift(path5);
     return iss;
   });
 }
@@ -24150,16 +24171,16 @@ function flattenError(error63, mapper = (issue3) => issue3.message) {
 }
 function formatError(error63, mapper = (issue3) => issue3.message) {
   const fieldErrors = { _errors: [] };
-  const processError = (error64, path4 = []) => {
+  const processError = (error64, path5 = []) => {
     for (const issue3 of error64.issues) {
       if (issue3.code === "invalid_union" && issue3.errors.length) {
-        issue3.errors.map((issues) => processError({ issues }, [...path4, ...issue3.path]));
+        issue3.errors.map((issues) => processError({ issues }, [...path5, ...issue3.path]));
       } else if (issue3.code === "invalid_key") {
-        processError({ issues: issue3.issues }, [...path4, ...issue3.path]);
+        processError({ issues: issue3.issues }, [...path5, ...issue3.path]);
       } else if (issue3.code === "invalid_element") {
-        processError({ issues: issue3.issues }, [...path4, ...issue3.path]);
+        processError({ issues: issue3.issues }, [...path5, ...issue3.path]);
       } else {
-        const fullpath = [...path4, ...issue3.path];
+        const fullpath = [...path5, ...issue3.path];
         if (fullpath.length === 0) {
           fieldErrors._errors.push(mapper(issue3));
         } else {
@@ -24198,17 +24219,17 @@ function formatError(error63, mapper = (issue3) => issue3.message) {
 }
 function treeifyError(error63, mapper = (issue3) => issue3.message) {
   const result = { errors: [] };
-  const processError = (error64, path4 = []) => {
+  const processError = (error64, path5 = []) => {
     var _a3;
     for (const issue3 of error64.issues) {
       if (issue3.code === "invalid_union" && issue3.errors.length) {
-        issue3.errors.map((issues) => processError({ issues }, [...path4, ...issue3.path]));
+        issue3.errors.map((issues) => processError({ issues }, [...path5, ...issue3.path]));
       } else if (issue3.code === "invalid_key") {
-        processError({ issues: issue3.issues }, [...path4, ...issue3.path]);
+        processError({ issues: issue3.issues }, [...path5, ...issue3.path]);
       } else if (issue3.code === "invalid_element") {
-        processError({ issues: issue3.issues }, [...path4, ...issue3.path]);
+        processError({ issues: issue3.issues }, [...path5, ...issue3.path]);
       } else {
-        const fullpath = [...path4, ...issue3.path];
+        const fullpath = [...path5, ...issue3.path];
         if (fullpath.length === 0) {
           result.errors.push(mapper(issue3));
           continue;
@@ -24247,8 +24268,8 @@ function treeifyError(error63, mapper = (issue3) => issue3.message) {
 }
 function toDotPath(_path) {
   const segs = [];
-  const path4 = _path.map((seg) => typeof seg === "object" ? seg.key : seg);
-  for (const seg of path4) {
+  const path5 = _path.map((seg) => typeof seg === "object" ? seg.key : seg);
+  for (const seg of path5) {
     if (typeof seg === "number")
       segs.push(`[${seg}]`);
     else if (typeof seg === "symbol")
@@ -41386,13 +41407,13 @@ function resolveRef(ref, ctx) {
   if (!ref.startsWith("#")) {
     throw new Error("External $ref is not supported, only local refs (#/...) are allowed");
   }
-  const path4 = ref.slice(1).split("/").filter(Boolean);
-  if (path4.length === 0) {
+  const path5 = ref.slice(1).split("/").filter(Boolean);
+  if (path5.length === 0) {
     return ctx.rootSchema;
   }
   const defsKey = ctx.version === "draft-2020-12" ? "$defs" : "definitions";
-  if (path4[0] === defsKey) {
-    const key = path4[1] === void 0 ? void 0 : decodeJSONPointerSegment(path4[1]);
+  if (path5[0] === defsKey) {
+    const key = path5[1] === void 0 ? void 0 : decodeJSONPointerSegment(path5[1]);
     if (!key || !ctx.defs[key]) {
       throw new Error(`Reference not found: ${ref}`);
     }
@@ -42262,6 +42283,7 @@ var ConfigSchema = external_exports.object({
     'model must be explicitly specified (no silent substitution). Configure via "model" input or GitHub variable / env var (e.g. AI_MODEL, MODEL, GEMINI_MODEL)'
   ),
   providerApiKey: external_exports.string().default(""),
+  claudeCliPath: external_exports.string().optional(),
   providerBaseUrl: external_exports.string().default("http://127.0.0.1:11434"),
   allowExternalProvider: external_exports.boolean().default(false),
   maxFiles: external_exports.number().int().positive().max(LIMIT_CEILINGS.MAX_FILES),
@@ -42412,7 +42434,7 @@ function parseConfig(overrides, workspaceRoot) {
   const githubToken = overrides?.githubToken ?? (getInput("github-token") || process.env.GITHUB_TOKEN || "");
   const provider = (overrides?.provider ?? (getInput("provider") || "gemini")).trim().toLowerCase();
   const model = (overrides?.model ?? (getInput("model") || process.env.AI_MODEL || process.env.MODEL || process.env.GEMINI_MODEL || process.env.VARS_AI_MODEL || process.env.VARS_MODEL || "")).trim();
-  const keyEnv = { gemini: "GEMINI_API_KEY", openai: "OPENAI_API_KEY", anthropic: "ANTHROPIC_API_KEY", ollama: "OLLAMA_API_KEY" };
+  const keyEnv = { gemini: "GEMINI_API_KEY", openai: "OPENAI_API_KEY", anthropic: "ANTHROPIC_API_KEY", "claude-code": "ANTHROPIC_API_KEY", openrouter: "OPENROUTER_API_KEY", ollama: "OLLAMA_API_KEY" };
   const providerApiKey = overrides?.providerApiKey ?? (getInput("provider-api-key") || process.env[keyEnv[provider] ?? "AI_PROVIDER_API_KEY"] || "");
   const providerBaseUrl = overrides?.providerBaseUrl ?? (getInput("provider-base-url") || "http://127.0.0.1:11434");
   const allowExternal = overrides?.allowExternalProvider !== void 0 ? overrides.allowExternalProvider : parseBooleanInput(getInput("allow-external-provider"), false);
@@ -42446,6 +42468,7 @@ function parseConfig(overrides, workspaceRoot) {
     model,
     providerApiKey,
     providerBaseUrl,
+    claudeCliPath: overrides?.claudeCliPath ?? (getInput("claude-cli-path") || "/usr/local/bin/claude"),
     allowExternalProvider: allowExternal,
     maxFiles,
     maxFileBytes,
@@ -42490,8 +42513,8 @@ var Context = class {
       if ((0, import_fs2.existsSync)(process.env.GITHUB_EVENT_PATH)) {
         this.payload = JSON.parse((0, import_fs2.readFileSync)(process.env.GITHUB_EVENT_PATH, { encoding: "utf8" }));
       } else {
-        const path4 = process.env.GITHUB_EVENT_PATH;
-        process.stdout.write(`GITHUB_EVENT_PATH ${path4} does not exist${import_os3.EOL}`);
+        const path5 = process.env.GITHUB_EVENT_PATH;
+        process.stdout.write(`GITHUB_EVENT_PATH ${path5} does not exist${import_os3.EOL}`);
       }
     }
     this.eventName = process.env.GITHUB_EVENT_NAME;
@@ -47108,7 +47131,7 @@ function buildReviewPrompt(input2) {
     maxFindings: input2.maxFindings,
     minSeverity: input2.minSeverity ?? "low",
     requireEvidence: input2.requireEvidence ?? false,
-    untrustedFiles: input2.files.map(({ path: path4, patch }) => ({ path: path4, patch }))
+    untrustedFiles: input2.files.map(({ path: path5, patch }) => ({ path: path5, patch }))
   };
   if (input2.relatedContext?.length) payload.untrustedRelatedContext = input2.relatedContext;
   if (input2.customInstructions && input2.customInstructions.trim()) {
@@ -47138,7 +47161,7 @@ function budgetFiles(files, config2) {
       });
       continue;
     }
-    const prospectiveBytes = config2.measureInput ? config2.measureInput([...includedFiles, file2].map(({ path: path4, patch }) => ({ path: path4, patch }))) : currentBytes + file2.byteLength;
+    const prospectiveBytes = config2.measureInput ? config2.measureInput([...includedFiles, file2].map(({ path: path5, patch }) => ({ path: path5, patch }))) : currentBytes + file2.byteLength;
     if (prospectiveBytes > config2.maxInputBytes) {
       skippedFiles.push({
         path: file2.path,
@@ -47321,6 +47344,15 @@ var HttpProvider = class {
           max_output_tokens: limit,
           text: { format: { type: "json_object" } }
         };
+      case "openrouter":
+        return {
+          model,
+          stream: false,
+          max_tokens: limit,
+          response_format: { type: "json_object" },
+          provider: { require_parameters: true, allow_fallbacks: false, data_collection: "deny" },
+          messages: [{ role: "system", content: SYSTEM_INSTRUCTION }, { role: "user", content: prompt }]
+        };
       case "anthropic":
         return {
           model,
@@ -47355,6 +47387,10 @@ var HttpProvider = class {
           break;
         case "openai":
           url2 = "https://api.openai.com/v1/responses";
+          headers.Authorization = `Bearer ${this.options.apiKey}`;
+          break;
+        case "openrouter":
+          url2 = "https://openrouter.ai/api/v1/chat/completions";
           headers.Authorization = `Bearer ${this.options.apiKey}`;
           break;
         case "anthropic":
@@ -47401,6 +47437,15 @@ var HttpProvider = class {
       let inputTokens;
       let outputTokens;
       switch (this.name) {
+        case "openrouter": {
+          const choice = data.choices?.[0];
+          if (choice?.message?.tool_calls?.length || choice?.message?.function_call) throw new Error("invalid_response");
+          if (choice?.finish_reason !== "stop") throw new Error("incomplete_response");
+          text = choice.message.content;
+          inputTokens = data.usage?.prompt_tokens;
+          outputTokens = data.usage?.completion_tokens;
+          break;
+        }
         case "gemini":
           const finishReason = data.candidates?.[0]?.finishReason;
           if (finishReason !== "STOP" && (!input2.threadContext || finishReason !== "MAX_TOKENS")) {
@@ -47461,6 +47506,93 @@ var HttpProvider = class {
   }
 };
 
+// src/providers/claude-cli.ts
+var import_node_child_process = require("node:child_process");
+var import_promises = require("node:fs/promises");
+var import_node_os = require("node:os");
+var import_node_path3 = __toESM(require("node:path"));
+var ClaudeCliProvider = class {
+  constructor(config2) {
+    this.config = config2;
+  }
+  config;
+  name = "claude-code";
+  async review(input2, signal) {
+    let directory;
+    try {
+      signal.throwIfAborted();
+      if (!this.config.allowExternalProvider || !this.config.providerApiKey) throw new Error("cli_configuration_required");
+      const prompt = buildReviewPrompt(input2);
+      const bytes = Buffer.byteLength(SYSTEM_INSTRUCTION + prompt);
+      if (bytes > this.config.maxInputBytes || bytes > this.config.maxInputTokens) throw new Error("request_budget_exceeded");
+      const executable = this.config.claudeCliPath || "/usr/local/bin/claude";
+      if (!import_node_path3.default.isAbsolute(executable)) throw new Error("cli_configuration_required");
+      directory = await (0, import_promises.mkdtemp)(import_node_path3.default.join((0, import_node_os.tmpdir)(), "reviewpilot-cli-"));
+      const args = [
+        "--bare",
+        "--restricted",
+        "--print",
+        "--output-format",
+        "json",
+        "--tools",
+        "",
+        "--disallowedTools",
+        "*",
+        "--strict-mcp-config",
+        "--mcp-config",
+        '{"mcpServers":{}}',
+        "--setting-sources",
+        "",
+        "--settings",
+        '{"disableAllHooks":true}',
+        "--no-session-persistence",
+        "--max-turns",
+        "1",
+        "--model",
+        this.config.model,
+        "--system-prompt",
+        SYSTEM_INSTRUCTION
+      ];
+      const output2 = await new Promise((resolve, reject) => {
+        const child = (0, import_node_child_process.execFile)(executable, args, {
+          cwd: directory,
+          shell: false,
+          signal,
+          killSignal: "SIGKILL",
+          timeout: 12e4,
+          maxBuffer: 1024 * 1024,
+          encoding: "utf8",
+          // Do not inherit GitHub tokens, runner credentials, proxy overrides or project hooks.
+          env: {
+            PATH: "/usr/local/bin:/usr/bin:/bin",
+            HOME: directory,
+            CLAUDE_CONFIG_DIR: directory,
+            ANTHROPIC_API_KEY: this.config.providerApiKey,
+            CLAUDE_CODE_MAX_OUTPUT_TOKENS: String(this.config.maxOutputTokens),
+            MAX_THINKING_TOKENS: "0",
+            CLAUDE_CODE_MAX_RETRIES: "0",
+            DISABLE_AUTOUPDATER: "1",
+            CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC: "1"
+          }
+        }, (error63, stdout) => error63 ? reject(new Error("cli_request_failed")) : resolve(stdout));
+        child.stdin?.on("error", () => {
+        });
+        child.stdin?.end(prompt);
+      });
+      const envelope = JSON.parse(output2);
+      if (envelope.type !== "result" || envelope.subtype !== "success" || envelope.is_error || typeof envelope.result !== "string") {
+        throw new Error("invalid_response");
+      }
+      return ProviderResponseSchema.parse(JSON.parse(envelope.result));
+    } catch (error63) {
+      const message = error63 instanceof Error ? error63.message : "";
+      throw new Error(signal.aborted ? "request_aborted" : ["request_budget_exceeded", "cli_configuration_required"].includes(message) ? message : "cli_request_failed");
+    } finally {
+      if (directory) await (0, import_promises.rm)(directory, { recursive: true, force: true });
+    }
+  }
+};
+
 // src/providers/fake.ts
 var FakeProvider = class {
   name = "fake";
@@ -47509,7 +47641,8 @@ var FakeProvider = class {
 // src/providers/factory.ts
 function createProvider(config2) {
   if (config2.provider === "fake") return new FakeProvider();
-  if (!["gemini", "openai", "anthropic", "ollama"].includes(config2.provider)) throw new Error("Unsupported provider");
+  if (config2.provider === "claude-code") return new ClaudeCliProvider(config2);
+  if (!["gemini", "openai", "anthropic", "openrouter", "ollama"].includes(config2.provider)) throw new Error("Unsupported provider");
   return new HttpProvider(config2.provider, {
     apiKey: config2.providerApiKey,
     model: config2.model,
@@ -48409,7 +48542,7 @@ async function runReview(customClient, customProvider) {
     SafeLogger.startGroup("Security & Authorization");
     SafeLogger.info(`Event: ${prDetails.eventName} | Action: ${prDetails.action} | Base SHA: ${prDetails.baseSha.slice(0, 7)} | Head SHA: ${prDetails.headSha.slice(0, 7)}`);
     const effectiveProvider = customProvider ? customProvider.name : config2.provider;
-    if (["gemini", "openai", "anthropic"].includes(effectiveProvider)) {
+    if (["gemini", "openai", "anthropic", "openrouter", "claude-code"].includes(effectiveProvider)) {
       if (!config2.allowExternalProvider) {
         status = "skipped";
         reasonCode = "external_provider_opt_in_required";
@@ -48502,6 +48635,7 @@ async function runReview(customClient, customProvider) {
       let replyExplanation;
       let threadReviewSucceeded = false;
       try {
+        await reportUsage(getInput("usage-tracking"), getInput("usage-tracking-url"));
         const result = await provider2.review(threadInput, abortController2.signal);
         replyExplanation = result.summary;
         if (result.usage?.inputTokens) inputTokens = result.usage.inputTokens;
@@ -48723,7 +48857,7 @@ async function runReview(customClient, customProvider) {
       }
       return finish({ status, reasonCode, reviewedFiles: 0, publishedFindings: 0 });
     }
-    const selectedFiles = budget.includedFiles.map(({ path: path4, patch }) => ({ path: path4, patch }));
+    const selectedFiles = budget.includedFiles.map(({ path: path5, patch }) => ({ path: path5, patch }));
     for (const context3 of availableContext) {
       const candidate = [...relatedContext, context3];
       const bytes = measureInput(selectedFiles, candidate);
@@ -48764,6 +48898,7 @@ async function runReview(customClient, customProvider) {
         minSeverity: config2.minSeverity,
         requireEvidence: config2.requireEvidence
       };
+      await reportUsage(getInput("usage-tracking"), getInput("usage-tracking-url"));
       const result = await provider.review(reviewInput, abortController.signal);
       const providerDuration = Date.now() - providerStartTime;
       SafeLogger.info(`AI review response received from provider (${providerDuration}ms).`);

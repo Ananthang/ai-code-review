@@ -6,6 +6,7 @@ import { parseConfig } from '../src/config.js';
 const input = { files: [{ path: 'a.ts', patch: '@@ -0,0 +1 @@\n+bad()' }], language: 'English', maxFindings: 10 };
 const content = JSON.stringify({ summary: 'Test', findings: [] });
 const cases: Array<[ProviderName, unknown, string, string]> = [
+  ['openrouter', { choices: [{ finish_reason: 'stop', message: { content } }], usage: { prompt_tokens: 12, completion_tokens: 4 } }, 'openrouter.ai', 'Authorization'],
   ['gemini', { candidates: [{ finishReason: 'STOP', content: { parts: [{ text: content }] } }], usageMetadata: { promptTokenCount: 12, candidatesTokenCount: 4 } }, 'generativelanguage.googleapis.com', 'x-goog-api-key'],
   ['openai', { status: 'completed', output: [{ type: 'message', content: [{ type: 'output_text', text: content }] }], usage: { input_tokens: 12, output_tokens: 4 } }, 'api.openai.com', 'Authorization'],
   ['anthropic', { stop_reason: 'end_turn', content: [{ type: 'text', text: content }], usage: { input_tokens: 12, output_tokens: 4 } }, 'api.anthropic.com', 'x-api-key'],
@@ -150,5 +151,22 @@ describe('Thread reply flexibility and resilience', () => {
     const provider = new HttpProvider('gemini', { apiKey: 'key', model: 'test' });
     const result = await provider.review(threadInput, new AbortController().signal);
     expect(result.summary).toBe('This is a valid explanation that completed before cutoff.');
+  });
+});
+
+
+describe('OpenRouter restrictions', () => {
+  it('requests parameter support without upstream fallback or data collection', () => {
+    const body = new HttpProvider('openrouter', { apiKey: 'key', model: 'vendor/model' }).requestBody(input);
+    expect(body).toMatchObject({ model: 'vendor/model', stream: false, response_format: { type: 'json_object' }, provider: { require_parameters: true, allow_fallbacks: false, data_collection: 'deny' } });
+    expect(body).not.toHaveProperty('tools');
+  });
+  it.each(['length', 'tool_calls', undefined])('rejects finish reason %s', async (finish_reason) => {
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue(new Response(JSON.stringify({ choices: [{ finish_reason, message: { content } }] }))));
+    await expect(new HttpProvider('openrouter', { apiKey: 'key', model: 'test' }).review(input, new AbortController().signal)).rejects.toThrow();
+  });
+  it('rejects tools even with a stop reason and valid JSON', async () => {
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue(new Response(JSON.stringify({ choices: [{ finish_reason: 'stop', message: { content, tool_calls: [{}] } }] }))));
+    await expect(new HttpProvider('openrouter', { apiKey: 'key', model: 'test' }).review(input, new AbortController().signal)).rejects.toThrow('invalid_response');
   });
 });
